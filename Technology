@@ -1,0 +1,75 @@
+cd server
+npm install
+cp .env.example .env    # or create .env per earlier example
+npm run dev<svg width="120" height="40" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg" aria-labelledby="skTitle">
+  <title id="skTitle">SK Technology</title>
+  <defs>
+    <linearGradient id="g1" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#d4af37"/>
+      <stop offset="1" stop-color="#f6e27a"/>
+    </linearGradient>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- emblem -->
+  <rect x="6" y="6" rx="12" ry="12" width="88" height="88" fill="#07192b" />
+  <path d="M40 26 L72 50 L40 74 L22 62 L22 38 Z" fill="#0f5132" transform="translate(12,0)"/>
+  <path d="M40 26 L65 50 L40 74" stroke="url(#g1)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#s)" transform="translate(12,0)"/>
+
+  <!-- wordmark -->
+  <g transform="translate(110,54)" font-family="Inter,system-ui,Arial" font-weight="700">
+    <text x="0" y="-6" font-size="26" fill="#f3f7f9">SK</text>
+    <text x="54" y="-6" font-size="26" fill="url(#g1)">TECHNOLOGY</text>
+  </g>
+</svg>createdb sk_tech_db
+psql sk_tech_db < server/db/schema.sql<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login - SK TECHNOLOGY</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <section style="max-width:420px;margin:40px auto;background:rgba(255,255,255,0.02);padding:20px;border-radius:12px">
+      <h2>Login</h2>
+      <form id="loginForm">
+        <label>Email</label>
+        <input id="email" type="email" required style="width:100%;padding:10px;margin:6px 0;border-radius:8px;border:none" />
+        <label>Password</label>
+        <input id="password" type="password" required style="width:100%;padding:10px;margin:6px 0;border-radius:8px;border:none" />
+        <button type="submit" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--gold-solid);border:none">Login</button>
+      </form>
+
+      <hr style="margin:16px 0;border-color:rgba(255,255,255,0.04)" />
+      <p>Don't have an account? <a href="#" id="showReg">Register</a></p>
+
+      <script>
+        const API = 'http://localhost:4000/api';
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('email').value;
+          const password = document.getElementById('password').value;
+          const res = await fetch(API + '/auth/login', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json();
+          if (data.token) {
+            localStorage.setItem('sk_token', data.token);
+            localStorage.setItem('sk_user', JSON.stringify(data.user));
+            alert('Logged in');
+            window.location = '/';
+          } else {
+            alert(data.error || 'Login failed');
+          }
+        });
+      </script>
+    </section>
+  </main>
+</body>
+</html>
